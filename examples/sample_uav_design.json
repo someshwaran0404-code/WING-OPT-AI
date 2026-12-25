@@ -1,0 +1,19 @@
+{
+  "name": "Example UAV wing",
+  "aircraft_class": "UAV",
+  "airfoil": "NACA 2412",
+  "span_m": 2.0,
+  "root_chord_m": 0.35,
+  "tip_chord_m": 0.21,
+  "sweep_deg": 0.0,
+  "dihedral_deg": 3.0,
+  "twist_deg": -1.5,
+  "winglet_type": "blended",
+  "winglet_height_m": 0.12,
+  "winglet_cant_deg": 60.0,
+  "winglet_toe_deg": 0.0,
+  "winglet_sweep_deg": 35.0,
+  "winglet_taper": 0.4,
+  "mass_kg": 3.5,
+  "n_sections": 21
+}

@@ -1,0 +1,116 @@
+# WING-OPT AI step: checkMesh
+# command: call "C:\Users\acer\OpenFOAM\v2606\setEnvVariables-v2606.bat" >nul 2>&1 && cd /d "C:\Users\acer\AppData\Local\Temp\wingopt_cfd_smoke" && "C:\Users\acer\OpenFOAM\v2606\msys64\home\ofuser\OpenFOAM\OpenFOAM-v2606\platforms\win64MingwDPInt32Opt\bin\checkMesh.exe"
+# started: 2026-12-24T16:21:04+00:00
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2606                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : 34e226dfe3-20211220 OPENFOAM=2606 version=v2606
+Arch   : "LSB;label=32;scalar=64"
+Exec   : C:\Users\acer\OpenFOAM\v2606\msys64\home\ofuser\OpenFOAM\OpenFOAM-v2606\platforms\win64MingwDPInt32Opt\bin\checkMesh.exe
+Date   : Dec 24 2026
+Time   : 21:51:05
+Host   : Z14-55N
+PID    : 8896
+I/O    : uncollated
+Case   : C:/Users/acer/AppData/Local/Temp/wingopt_cfd_smoke
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+
+--> FOAM Warning : allowSystemOperations : Allowing user-supplied system call operations.
+                   This can be a security risk if running untrusted cases
+                   through e.g. 'coded' on-the-fly-compilation functionality.
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+Check mesh...
+
+Time = 0
+
+Mesh stats 
+    points:           15369
+    faces:            40178
+    internal faces:   37309
+    cells:            12451
+    faces per cell:   6.223356
+    boundary patches: 7
+    point zones:      1
+    face zones:       0
+    cell zones:       0
+
+Overall number of cells of each type:
+    hexahedra:     11267
+    prisms:        12
+    wedges:        0
+    pyramids:      0
+    tet wedges:    0
+    tetrahedra:    0
+    polyhedra:     1172
+    Breakdown of polyhedra by number of faces:
+        faces   number of cells
+            4   12
+            5   27
+            6   365
+            9   625
+           12   106
+           15   37
+
+Checking topology...
+    Boundary definition OK.
+    Cell to face addressing OK.
+    Point usage OK.
+    Upper triangular ordering OK.
+    Face vertices OK.
+    Number of regions: 1 (OK).
+
+Checking patch topology for multiply connected surfaces...
+                   Patch    Faces   Points  Surface topology
+                   inlet      330      368  ok (non-closed singly connected)
+                  outlet      330      368  ok (non-closed singly connected)
+                   front      315      352  ok (non-closed singly connected)
+                    back      315      352  ok (non-closed singly connected)
+                  bottom      462      506  ok (non-closed singly connected)
+                     top      462      506  ok (non-closed singly connected)
+                    wing      655      681      ok (closed singly connected)
+                    ".*"     2869     2897      ok (closed singly connected)
+
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+
+Checking basic cellZone addressing...
+    No cellZones found.
+
+Checking basic pointZone addressing...
+               PointZone  PointsBoundingBox
+            frozenPoints       0(1e+150 1e+150 1e+150) (-1e+150 -1e+150 -1e+150)
+
+Checking geometry...
+    Overall domain bounding box (-1.119667 -1.945436 -1.142878) (2.589001 1.945436 1.507882)
+    Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
+    Mesh has 3 solution (non-empty) directions (1 1 1)
+    Boundary openness (2.026079e-17 -1.394723e-16 6.013983e-17) OK.
+    Max cell openness = 4.32464e-16 OK.
+    Max aspect ratio = 5.593723 OK.
+    Minimum face area = 2.730381e-05. Maximum face area = 0.03266964.  Face area magnitudes OK.
+    Min volume = 1.268414e-05. Max volume = 0.005817428.  Total volume = 38.23728.  Cell volumes OK.
+    Mesh non-orthogonality Max: 51.31604 average: 9.416983
+    Non-orthogonality check OK.
+    Face pyramids OK.
+ ***Max skewness = 4.019566, 2 highly skew faces detected which may impair the quality of the results
+  <<Writing 2 skew faces to set skewFaces
+    Coupled point location match (average 0) OK.
+
+Failed 1 mesh checks.
+
+End
+
+
+# finished: 2026-12-24T16:21:05+00:00 returncode=0

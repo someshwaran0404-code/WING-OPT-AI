@@ -1,0 +1,7 @@
+# Optional extras. The application degrades gracefully when these are missing.
+#   deap    - only needed by the preserved legacy genetic algorithm (`optimization/legacy.py`)
+#   pyvista - interactive/offscreen 3D VTK rendering fallback for mesh review
+#   pytest  - test suite runner
+deap>=1.4
+pyvista>=0.43
+pytest>=8.0

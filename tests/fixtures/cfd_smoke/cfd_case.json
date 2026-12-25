@@ -1,0 +1,186 @@
+{
+  "schema": 1,
+  "name": "smoke",
+  "created_at": "2026-12-24T16:20:50+00:00",
+  "design": {
+    "name": "UAV Wing",
+    "aircraft_class": "UAV",
+    "airfoil": "NACA 2412",
+    "span_m": 2.0,
+    "root_chord_m": 0.35,
+    "tip_chord_m": 0.21,
+    "sweep_deg": 0.0,
+    "dihedral_deg": 3.0,
+    "twist_deg": -1.5,
+    "winglet_type": "blended",
+    "winglet_height_m": 0.12,
+    "winglet_cant_deg": 60.0,
+    "winglet_toe_deg": 0.0,
+    "winglet_sweep_deg": 35.0,
+    "winglet_taper": 0.4,
+    "mass_kg": 3.5,
+    "n_sections": 21
+  },
+  "flight": {
+    "velocity_ms": 20,
+    "altitude_m": 200,
+    "aoa_deg": 5
+  },
+  "flow": {
+    "velocity_ms": 20.0,
+    "rho_kg_m3": 1.2016514844862909,
+    "mu_pa_s": 1.783018456788784e-05,
+    "nu_m2_s": 1.4838066442792512e-05,
+    "k_inlet_m2_s2": 1.5,
+    "omega_inlet_1_s": 10109.133867159724,
+    "mach": 0.058905738354804324,
+    "reynolds_mac": 385270.32404842053,
+    "dynamic_pressure_pa": 240.3302968972582,
+    "area_m2": 0.5599999999999999,
+    "mac_m": 0.2858333333333333,
+    "aoa_deg": 5.0,
+    "altitude_m": 200.0
+  },
+  "reference": {
+    "area_m2": 0.5599999999999999,
+    "mac_m": 0.2858333333333333,
+    "span_m": 2.0,
+    "mean_chord_m": 0.27999999999999997,
+    "CofR": [
+      0.0875,
+      0.0,
+      0.0
+    ],
+    "pitch_axis": [
+      0,
+      1,
+      0
+    ],
+    "liftDir": [
+      0,
+      0,
+      1
+    ],
+    "dragDir": [
+      1,
+      0,
+      0
+    ],
+    "freestream_dir": [
+      1,
+      0,
+      0
+    ]
+  },
+  "settings": {
+    "name": "smoke",
+    "end_time": 15,
+    "write_interval": 7,
+    "cells_per_chord": 1.6,
+    "surface_min_level": 1,
+    "surface_max_level": 2,
+    "region_level": 1,
+    "n_span_sections": 17,
+    "n_chord_points": 40,
+    "turbulence_intensity": 0.05,
+    "turbulent_viscosity_ratio": 10.0,
+    "max_runtime_s": 600
+  },
+  "stl": {
+    "path": "constant/triSurface/wing.stl",
+    "triangles": 4524,
+    "bounds_min": [
+      0.00033296391697226757,
+      -1.1054358028949056,
+      -0.02287838247126027
+    ],
+    "bounds_max": [
+      0.34900110824908315,
+      1.1054358028949056,
+      0.1078820743866016
+    ],
+    "pitch_deg": 5.0,
+    "pitch_origin": [
+      0.0875,
+      0.0,
+      0.0
+    ]
+  },
+  "domain": {
+    "min": [
+      -1.1196670360830276,
+      -1.9454358028949055,
+      -1.14287838247126
+    ],
+    "max": [
+      2.589001108249083,
+      1.9454358028949055,
+      1.5078820743866015
+    ],
+    "background_cells": [
+      21,
+      22,
+      15
+    ],
+    "background_cell_sizes_m": [
+      0.17660324496819577,
+      0.17685780026317321,
+      0.1767173637905241
+    ],
+    "background_cells_total": 6930,
+    "locationInMesh": [
+      -0.980150472558153,
+      0.08170830372158604,
+      1.3938993747417134
+    ],
+    "refinement_levels": {
+      "surface_min": 1,
+      "surface_max": 2,
+      "region": 1
+    }
+  },
+  "solver": {
+    "application": "simpleFoam",
+    "turbulence_model": "kOmegaSST",
+    "compressibility": "incompressible (constant density from ISA at altitude)",
+    "boundary_conditions": {
+      "inlet": "fixed velocity, k, omega",
+      "outlet": "fixed p=0, inletOutlet U/k/omega",
+      "top/bottom/front/back": "slip / zeroGradient (far-field approximation)",
+      "wing": "no-slip wall with kqRWallFunction / omegaWallFunction / nutkWallFunction"
+    },
+    "end_time": 15,
+    "write_interval": 7
+  },
+  "provenance": "OPENFOAM_SOLVER_OUTPUT",
+  "limitations": [
+    "Steady incompressible RANS (simpleFoam, kOmegaSST) with wall functions; no prism boundary-layer layers.",
+    "Automatic single-level snappyHexMesh refinement; no mesh-independence study is performed.",
+    "Far-field extents are heuristic (4c upstream, 8c downstream, 3c lateral, 4c/5c vertical).",
+    "Incompressible formulation ignores compressibility and wave drag (use only for low-Mach conditions).",
+    "Force coefficients are defined with liftDir +z and dragDir +x for freestream flow along +x.",
+    "Solver output is only meaningful after checking residual convergence and force stability."
+  ],
+  "last_run": {
+    "started_at": "2026-12-24T16:21:05+00:00",
+    "finished_at": "2026-12-24T16:21:10+00:00",
+    "runtime_s": 5.34,
+    "ok": true,
+    "stopped_early": false,
+    "message": "",
+    "steps": [
+      {
+        "name": "simpleFoam",
+        "command": "call \"C:\\Users\\acer\\OpenFOAM\\v2606\\setEnvVariables-v2606.bat\" >nul 2>&1 && cd /d \"C:\\Users\\acer\\AppData\\Local\\Temp\\wingopt_cfd_smoke\" && \"C:\\Users\\acer\\OpenFOAM\\v2606\\msys64\\home\\ofuser\\OpenFOAM\\OpenFOAM-v2606\\platforms\\win64MingwDPInt32Opt\\bin\\simpleFoam.exe\"",
+        "returncode": 0,
+        "ok": true,
+        "timed_out": false,
+        "duration_s": 5.34,
+        "log_path": "C:\\Users\\acer\\AppData\\Local\\Temp\\wingopt_cfd_smoke\\logs\\simpleFoam.log"
+      }
+    ],
+    "openfoam_version": "v2606",
+    "env_script": "C:\\Users\\acer\\OpenFOAM\\v2606\\setEnvVariables-v2606.bat",
+    "max_runtime_s": 600
+  }
+}

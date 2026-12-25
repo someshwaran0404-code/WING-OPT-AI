@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Runtime data (generated locally, not part of the source distribution)
+data/wingopt.sqlite3
+data/wingopt.sqlite3-journal
+data/wingopt.sqlite3-wal
+data/wingopt.sqlite3-shm
+data/cfd/
+outputs/*
+!outputs/.gitkeep
+reports_out/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

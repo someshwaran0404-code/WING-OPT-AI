@@ -1,0 +1,11 @@
+{
+  "model_id": "xgboost_20261225_101912",
+  "model_type": "xgboost",
+  "model_label": "XGBoost (CPU hist)",
+  "dataset": "prelim_260x8_seed42.csv",
+  "n_designs": 260,
+  "n_conditions": 8,
+  "seed": 42,
+  "trained_at": "2026-12-25T10:19:12+00:00",
+  "note": "Default surrogate trained ONLY on synthetic labels from the preliminary reduced-order solver. It reproduces the preliminary solver, not wind-tunnel or CFD data."
+}
