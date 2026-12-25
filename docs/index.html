@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WING-OPT AI — Aerospace Wing Design, AI Surrogate, Optimisation &amp; CFD Studio</title>
+<meta name="description" content="WING-OPT AI: PySide6 desktop application for wing design, preliminary aerodynamics, AI surrogate prediction, constrained optimisation, OpenFOAM CFD integration and engineering reports.">
+<meta property="og:title" content="WING-OPT AI — Aerospace Wing Design Studio">
+<meta property="og:description" content="7-workspace desktop app: wing design, preliminary aero, AI surrogate, optimisation, OpenFOAM CFD, PDF/CSV/JSON reports.">
+<meta property="og:image" content="https://someshwaran0404-code.github.io/WING-OPT-AI/screenshots/03_aero.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1220'/%3E%3Cpath d='M8 40 C22 20 42 18 56 26 C42 26 28 32 16 44 Z' fill='%2335b7e8'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #070d18;
+    --bg-2: #0b1424;
+    --panel: #0f1a2d;
+    --panel-2: #132139;
+    --line: #1f3150;
+    --line-soft: rgba(90, 130, 190, .18);
+    --text: #dbe4f3;
+    --muted: #8ea5c4;
+    --cyan: #35b7e8;
+    --cyan-2: #5fd4ff;
+    --amber: #f0b24a;
+    --green: #43d19a;
+    --mono: "Cascadia Code", "Consolas", "SFMono-Regular", Menlo, monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    --radius: 14px;
+    --maxw: 1180px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    color: var(--text);
+    background:
+      radial-gradient(1100px 520px at 85% -8%, rgba(53, 183, 232, .16), transparent 60%),
+      radial-gradient(900px 480px at 0% 12%, rgba(64, 110, 255, .10), transparent 60%),
+      var(--bg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--cyan-2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  img { max-width: 100%; display: block; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 22px; }
+
+  /* ---------- top nav ---------- */
+  header.top {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(7, 13, 24, .82);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .nav { display: flex; align-items: center; gap: 22px; height: 62px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 1.6px; font-size: 15px; color: var(--text); white-space: nowrap; }
+  .brand:hover { text-decoration: none; }
+  .brand .mark {
+    width: 30px; height: 30px; border-radius: 8px; flex: none;
+    background: linear-gradient(135deg, #0f2540, #0a1628);
+    border: 1px solid var(--line); display: grid; place-items: center;
+  }
+  .brand b { color: var(--cyan-2); font-weight: 700; }
+  .nav-links { display: flex; gap: 20px; margin-left: auto; flex-wrap: wrap; }
+  .nav-links a { color: var(--muted); font-size: 14px; }
+  .nav-links a:hover { color: var(--text); text-decoration: none; }
+  .nav .gh {
+    color: var(--bg); background: var(--cyan); border-radius: 8px;
+    padding: 7px 13px; font-weight: 600; font-size: 13.5px; white-space: nowrap;
+  }
+  .nav .gh:hover { background: var(--cyan-2); text-decoration: none; }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 64px 0 34px; }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 42px; align-items: center; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .badge {
+    font-size: 12px; font-family: var(--mono); letter-spacing: .3px;
+    border: 1px solid var(--line); background: rgba(16, 29, 50, .8);
+    border-radius: 999px; padding: 4px 11px; color: var(--muted);
+  }
+  .badge b { color: var(--cyan-2); font-weight: 600; }
+  h1 {
+    font-size: clamp(34px, 5.2vw, 56px); line-height: 1.08; margin: 0 0 18px;
+    letter-spacing: -.5px; font-weight: 750;
+  }
+  h1 span { color: var(--cyan-2); }
+  .lede { color: var(--muted); font-size: 17px; max-width: 60ch; margin: 0 0 26px; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 18px; border-radius: 10px; font-weight: 650; font-size: 14.5px;
+    border: 1px solid var(--line); color: var(--text); background: var(--panel);
+    transition: transform .12s ease, background .12s ease, border-color .12s ease;
+  }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); border-color: #2c4a78; background: var(--panel-2); }
+  .btn.primary { background: linear-gradient(180deg, #3fc2f2, #2197c9); border-color: #57c9f2; color: #04131f; }
+  .btn.primary:hover { background: linear-gradient(180deg, #5fd4ff, #2aa6dc); }
+  .quick { display: flex; gap: 20px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+  .quick span b { color: var(--text); font-family: var(--mono); font-weight: 600; }
+
+  .shot-frame {
+    border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+    background: #0c1526;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .55), 0 0 0 1px rgba(53, 183, 232, .08), 0 0 70px rgba(53, 183, 232, .13);
+  }
+  .shot-frame .bar {
+    height: 34px; display: flex; align-items: center; gap: 7px; padding: 0 13px;
+    background: #0c1628; border-bottom: 1px solid var(--line-soft);
+  }
+  .shot-frame .dot { width: 10px; height: 10px; border-radius: 50%; background: #263a5a; }
+  .shot-frame .bar span { margin-left: 8px; color: var(--muted); font-size: 12px; font-family: var(--mono); }
+  .shot-frame img { width: 100%; height: auto; }
+
+  /* ---------- sections ---------- */
+  section { padding: 54px 0; }
+  .eyebrow { color: var(--cyan-2); font-family: var(--mono); font-size: 12.5px; letter-spacing: 1.6px; text-transform: uppercase; margin: 0 0 8px; }
+  h2 { font-size: clamp(24px, 3.2vw, 34px); margin: 0 0 10px; letter-spacing: -.3px; }
+  .sub { color: var(--muted); max-width: 76ch; margin: 0 0 30px; }
+
+  .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .card {
+    background: linear-gradient(180deg, rgba(19, 33, 57, .92), rgba(13, 24, 42, .92));
+    border: 1px solid var(--line-soft); border-radius: var(--radius);
+    padding: 18px 18px 17px;
+  }
+  .card .ico {
+    width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
+    background: rgba(53, 183, 232, .12); border: 1px solid rgba(53, 183, 232, .3);
+    color: var(--cyan-2); font-family: var(--mono); font-size: 13px; font-weight: 700; margin-bottom: 12px;
+  }
+  .card h3 { margin: 0 0 6px; font-size: 15.5px; }
+  .card p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+  .card.wide { grid-column: span 2; }
+  .card.span4 { grid-column: span 4; }
+  @media (max-width: 980px) { .features { grid-template-columns: repeat(2, 1fr); } .card.wide, .card.span4 { grid-column: span 2; } }
+  @media (max-width: 620px) { .features { grid-template-columns: 1fr; } .card.wide, .card.span4 { grid-column: span 1; } }
+
+  /* ---------- gallery ---------- */
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .gallery figure {
+    margin: 0; border: 1px solid var(--line-soft); border-radius: var(--radius); overflow: hidden;
+    background: #0b1424; transition: border-color .15s ease, transform .15s ease;
+  }
+  .gallery figure:hover { border-color: #2b4a78; transform: translateY(-2px); }
+  .gallery img { width: 100%; height: auto; }
+  .gallery figcaption { padding: 11px 14px 13px; font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line-soft); }
+  .gallery figcaption b { color: var(--text); display: block; font-size: 14px; margin-bottom: 2px; }
+  .gallery .featured { grid-column: span 2; }
+  @media (max-width: 760px) { .gallery { grid-template-columns: 1fr; } .gallery .featured { grid-column: span 1; } }
+
+  /* ---------- quick start ---------- */
+  .two-col { display: grid; grid-template-columns: 1.1fr .9fr; gap: 20px; align-items: start; }
+  @media (max-width: 920px) { .two-col { grid-template-columns: 1fr; } }
+  .code-card { background: #081120; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .code-card .head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--line-soft); background: #0c1628; font-size: 12.5px; color: var(--muted); font-family: var(--mono); }
+  pre { margin: 0; padding: 16px 16px 18px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.65; color: #cfe0f5; }
+  pre .c { color: #6f88a8; }
+  pre .p { color: var(--cyan-2); }
+  .note {
+    border-left: 3px solid var(--amber); background: rgba(240, 178, 74, .07);
+    padding: 11px 14px; border-radius: 0 10px 10px 0; color: #e8d5ad; font-size: 13.5px; margin-top: 14px;
+  }
+  .note b { color: var(--amber); }
+  .checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .checklist li { display: flex; gap: 10px; align-items: flex-start; color: var(--muted); font-size: 14px; }
+  .checklist .tick { color: var(--green); font-weight: 700; flex: none; }
+  .panel { background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 20px; }
+  .panel h3 { margin: 0 0 12px; font-size: 16px; }
+
+  /* ---------- tables ---------- */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line-soft); border-radius: var(--radius); background: var(--panel); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 11px 15px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12.5px; letter-spacing: .4px; text-transform: uppercase; background: rgba(12, 22, 40, .65); }
+  tr:last-child td { border-bottom: 0; }
+  td b { color: var(--text); }
+  .mono { font-family: var(--mono); font-size: 12.8px; }
+  .ok { color: var(--green); font-weight: 650; }
+  .warn { color: var(--amber); font-weight: 650; }
+
+  /* ---------- metrics ---------- */
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .metric { background: linear-gradient(180deg, rgba(19, 33, 57, .92), rgba(13, 24, 42, .92)); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 18px; }
+  .metric .k { color: var(--muted); font-size: 12.5px; letter-spacing: .5px; text-transform: uppercase; }
+  .metric .v { font-size: 30px; font-weight: 750; color: var(--cyan-2); font-family: var(--mono); margin: 4px 0 2px; }
+  .metric .d { color: var(--muted); font-size: 13px; }
+  @media (max-width: 760px) { .metrics { grid-template-columns: 1fr; } }
+
+  /* ---------- docs ---------- */
+  .doc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 900px) { .doc-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 580px) { .doc-grid { grid-template-columns: 1fr; } }
+  .doc {
+    display: block; padding: 17px 18px; border-radius: var(--radius); color: var(--text);
+    background: var(--panel); border: 1px solid var(--line-soft); transition: border-color .15s ease, transform .15s ease;
+  }
+  .doc:hover { text-decoration: none; border-color: #2b4a78; transform: translateY(-2px); }
+  .doc .t { font-weight: 650; margin-bottom: 4px; }
+  .doc .t span { color: var(--cyan-2); margin-left: 4px; }
+  .doc .d { color: var(--muted); font-size: 13px; }
+
+  footer { border-top: 1px solid var(--line-soft); padding: 26px 0 40px; color: var(--muted); font-size: 13px; }
+  footer .row { display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero { padding-top: 40px; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top">
+      <span class="mark">
+        <svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 42 C22 18 42 16 58 25 C42 25 27 32 14 46 Z" fill="#35b7e8"/><path d="M14 46 C27 32 42 25 58 25 C44 31 30 38 20 48 Z" fill="#1c6f9c"/></svg>
+      </span>
+      WING-OPT&nbsp;<b>AI</b>
+    </a>
+    <nav class="nav-links" aria-label="Page sections">
+      <a href="#workspaces">Workspaces</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#quickstart">Quick start</a>
+      <a href="#results">Verification</a>
+      <a href="#ai">AI model</a>
+      <a href="#docs">Docs</a>
+      <a href="#limits">Limitations</a>
+    </nav>
+    <a class="gh" href="https://github.com/someshwaran0404-code/WING-OPT-AI" target="_blank" rel="noopener">GitHub&nbsp;&#8599;</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <div class="hero wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="badges">
+          <span class="badge"><b>v1.0.0</b></span>
+          <span class="badge">Python 3.11+</span>
+          <span class="badge">PySide6 / Qt 6</span>
+          <span class="badge">Windows desktop</span>
+          <span class="badge">OpenFOAM-ready</span>
+        </div>
+        <h1>Wing design studio with an <span>AI surrogate</span>, optimiser and CFD bridge.</h1>
+        <p class="lede">
+          WING-OPT AI is a seven-workspace aerospace desktop application: define a wing and winglet,
+          run preliminary aerodynamics, predict with an ML surrogate, optimise under constraints,
+          prepare and inspect OpenFOAM cases, and export a provenance-tagged engineering report
+          (PDF + CSV + JSON).
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/someshwaran0404-code/WING-OPT-AI" target="_blank" rel="noopener">View source on GitHub</a>
+          <a class="btn" href="https://github.com/someshwaran0404-code/WING-OPT-AI/archive/refs/heads/main.zip">Download ZIP</a>
+          <a class="btn" href="https://github.com/someshwaran0404-code/WING-OPT-AI/blob/main/README.md" target="_blank" rel="noopener">Read README</a>
+        </div>
+        <div class="quick">
+          <span><b>7</b> workspaces</span>
+          <span><b>13</b> airfoils</span>
+          <span><b>6</b> ML model families</span>
+          <span><b>4</b> optimisers</span>
+          <span><b>81</b> tests passed · 1 skipped</span>
+        </div>
+      </div>
+      <div class="shot-frame">
+        <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>WING-OPT AI — Dashboard</span></div>
+        <img src="screenshots/01_dashboard.png" alt="WING-OPT AI dashboard screenshot" width="1351" height="760">
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= WORKSPACES ================= -->
+  <section id="workspaces" class="wrap">
+    <p class="eyebrow">What is inside</p>
+    <h2>Seven integrated workspaces</h2>
+    <p class="sub">Everything runs locally and offline. Each result panel shows where its numbers came from &mdash; preliminary solver estimate, synthetic-data AI prediction, semi-empirical winglet estimate, or real OpenFOAM output.</p>
+    <div class="features">
+      <div class="card">
+        <div class="ico">01</div>
+        <h3>Dashboard</h3>
+        <p>SQLite project create / open / save / delete, recent projects, pipeline status and provenance reminders.</p>
+      </div>
+      <div class="card">
+        <div class="ico">02</div>
+        <h3>Wing Design</h3>
+        <p>UAV, Commercial and Military presets; 13 airfoils with custom CSV/Selig <span class="mono">.dat</span> import; planform + winglet form; 2D airfoil and interactive 3D view; OBJ/STL export, optional STEP via CadQuery.</p>
+      </div>
+      <div class="card">
+        <div class="ico">03</div>
+        <h3>Aerodynamic Analysis</h3>
+        <p>Lift, drag, L/D, drag breakdown, &alpha;-sweep, velocity sweep, Schrenk spanwise loading, winglet trade study, inviscid panel Cp &mdash; all preliminary reduced-order estimates.</p>
+      </div>
+      <div class="card">
+        <div class="ico">04</div>
+        <h3>AI Prediction</h3>
+        <p>Synthetic dataset generator and external CSV import; Random Forest, Extra Trees, Gradient Boosting, HistGB, XGBoost and MLP; grouped train/test split + GroupKFold CV; prediction bands and solver comparison.</p>
+      </div>
+      <div class="card wide">
+        <div class="ico">05</div>
+        <h3>Optimization</h3>
+        <p>Eight design variables (span, root/tip chord, sweep, twist, AoA, winglet type and height) with an 11-constraint feasibility model. Genetic algorithm, differential evolution, Bayesian optimisation (GP + expected improvement) and NSGA-II-style multi-objective search (max L/D vs min area).</p>
+      </div>
+      <div class="card wide">
+        <div class="ico">06</div>
+        <h3>CFD (OpenFOAM)</h3>
+        <p>Auto-detects a local OpenFOAM install, writes a complete simpleFoam case (blockMesh / snappyHexMesh / simpleFoam), streams logs, parses force coefficients, residuals and mesh quality, assesses convergence honestly, and visualises imported or solver fields. Case generation and result inspection also work without OpenFOAM.</p>
+      </div>
+      <div class="card span4">
+        <div class="ico">07</div>
+        <h3>Engineering Report</h3>
+        <p>One click builds a provenance-tagged report bundle: a multi-section PDF (ReportLab) with embedded charts, a CSV summary and a machine-readable JSON export covering inputs, aerodynamics, winglets, AI evidence, optimisation, CFD caveats and limitations.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCREENSHOTS ================= -->
+  <section id="screenshots" class="wrap">
+    <p class="eyebrow">Captured from the real application</p>
+    <h2>Screenshots</h2>
+    <p class="sub">These images were captured by driving the real PySide6 window on the Windows desktop (not mock-ups), during an end-to-end smoke run that created a project, computed aero, trained a model, optimised, loaded a CFD summary and built a report bundle.</p>
+    <div class="gallery">
+      <figure class="featured">
+        <img src="screenshots/03_aero.png" alt="Aerodynamic Analysis workspace with alpha-sweep polar, drag breakdown and lift curve" loading="lazy" width="1351" height="760">
+        <figcaption><b>Aerodynamic Analysis</b>Default UAV wing: CL &asymp; 0.5705, L/D &asymp; 21.01, &alpha;-sweep, velocity sweep and drag breakdown.</figcaption>
+      </figure>
+      <figure>
+        <img src="screenshots/02_design.png" alt="Wing Design workspace with presets, airfoil picker, interactive 3D wing view" loading="lazy" width="1351" height="760">
+        <figcaption><b>Wing Design</b>Presets, airfoil selection, planform parameters, 2D airfoil preview and interactive 3D wing view.</figcaption>
+      </figure>
+      <figure>
+        <img src="screenshots/04_ai_report.png" alt="AI Prediction model report tab with held-out metrics" loading="lazy" width="1351" height="760">
+        <figcaption><b>AI Prediction &mdash; model report</b>Held-out R&sup2;, MAE and RMSE per target, dataset provenance banner and synthetic-data warnings.</figcaption>
+      </figure>
+      <figure>
+        <img src="screenshots/05_ai_prediction.png" alt="AI prediction versus preliminary solver comparison" loading="lazy" width="1351" height="760">
+        <figcaption><b>AI Prediction &mdash; parity</b>Surrogate prediction with uncertainty bands and a side-by-side comparison against the preliminary solver.</figcaption>
+      </figure>
+      <figure class="featured">
+        <img src="screenshots/06_optimization.png" alt="Optimization workspace showing convergence history and optimised wing" loading="lazy" width="1351" height="760">
+        <figcaption><b>Optimization</b>Genetic-algorithm run in the smoke test improved L/D from 21.01 to 23.44 with a feasible, constraint-checked wing.</figcaption>
+      </figure>
+      <figure>
+        <img src="screenshots/08_cfd_loaded.png" alt="CFD workspace with a real OpenFOAM smoke case summarised" loading="lazy" width="1351" height="760">
+        <figcaption><b>CFD &mdash; real smoke case loaded</b>OpenFOAM v2606 output parsed from disk: 12,451 cells, 15 iterations, CL 0.4343, CD 0.0790 &mdash; honestly flagged <span class="warn">NOT_CONVERGED</span>.</figcaption>
+      </figure>
+      <figure>
+        <img src="screenshots/07_cfd_empty.png" alt="CFD workspace before loading a case" loading="lazy" width="1351" height="760">
+        <figcaption><b>CFD workspace (empty state)</b>Install detection, case settings, generate-case and run-chain controls remain usable even before any run exists.</figcaption>
+      </figure>
+      <figure>
+        <img src="screenshots/09_report_before.png" alt="Engineering Report workspace before generating the bundle" loading="lazy" width="1351" height="760">
+        <figcaption><b>Engineering Report &mdash; inputs</b>Title, analyst, output folder and the evidence sections that will be included.</figcaption>
+      </figure>
+      <figure class="featured">
+        <img src="screenshots/10_report_after.png" alt="Engineering Report workspace after generating PDF, CSV and JSON artifacts" loading="lazy" width="1351" height="760">
+        <figcaption><b>Engineering Report &mdash; bundle generated</b>PDF, CSV and JSON artifacts written and listed with their paths ready for review.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ================= QUICK START ================= -->
+  <section id="quickstart" class="wrap">
+    <p class="eyebrow">Run it locally</p>
+    <h2>Quick start</h2>
+    <p class="sub">WING-OPT AI is a desktop program, so GitHub hosts the source and this overview &mdash; clone or download the code and launch it with Python 3.11 or newer on Windows, Linux or macOS.</p>
+    <div class="two-col">
+      <div class="code-card">
+        <div class="head"><span>PowerShell / terminal</span><span>Python 3.11+</span></div>
+<pre><span class="c"># 1. Get the project</span>
+git clone https://github.com/someshwaran0404-code/WING-OPT-AI.git
+cd WING-OPT-AI
+
+<span class="c"># 2. Install required dependencies</span>
+python -m pip install -r requirements.txt
+
+<span class="c"># 3. Launch the desktop app</span>
+python main.py
+
+<span class="c"># Optional helpers</span>
+python main.py --version        <span class="c"># print version</span>
+python main.py --self-check     <span class="c"># construct the 7 workspaces headlessly</span>
+
+<span class="c"># 4. Run the test suite (optional)</span>
+python -m pip install -r requirements-optional.txt
+python -m pytest tests -q
+
+<span class="c"># 5. Retrain the bundled default AI model (optional)</span>
+python scripts/train_default_model.py --designs 260 --conditions 8 --seed 42 --model auto --cv 4</pre>
+      </div>
+      <div>
+        <div class="panel" style="margin-bottom:14px">
+          <h3>Requirements</h3>
+          <ul class="checklist">
+            <li><span class="tick">&#10003;</span><span>Required: <span class="mono">PySide6, numpy, scipy, pandas, scikit-learn, matplotlib, reportlab, joblib, xgboost</span></span></li>
+            <li><span class="tick">&#10003;</span><span>Optional: <span class="mono">deap</span> (legacy GA), <span class="mono">pyvista</span> (3D viewer), <span class="mono">pytest</span> (tests), <span class="mono">cadquery</span> (STEP export)</span></li>
+            <li><span class="tick">&#10003;</span><span>OpenFOAM is optional; the CFD workspace still generates and inspects cases without it</span></li>
+            <li><span class="tick">&#10003;</span><span>No GPU, account, telemetry or internet connection required at runtime</span></li>
+          </ul>
+        </div>
+        <div class="note"><b>Python note:</b> if <span class="mono">python</span> on your PATH lacks the packages, invoke the interpreter where you installed <span class="mono">requirements.txt</span> explicitly, e.g. <span class="mono">C:\Users\acer\AppData\Local\Programs\Python\Python311\python.exe main.py</span>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VERIFICATION ================= -->
+  <section id="results" class="wrap">
+    <p class="eyebrow">What was actually executed</p>
+    <h2>Verification snapshot</h2>
+    <p class="sub">Numbers below come from runs on the development machine (Windows, Python 3.11.9, OpenFOAM v2606). They describe the reference build &mdash; re-run the suite on your machine to confirm.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th style="width:32%">Check</th><th>Result</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b><span class="mono">python main.py --version</span></b></td><td><span class="mono">WING-OPT AI 1.0.0</span></td></tr>
+          <tr><td><b><span class="mono">python main.py --self-check</span></b></td><td><span class="ok">OK</span> &mdash; <span class="mono">7 workspaces constructed and navigable.</span></td></tr>
+          <tr><td><b><span class="mono">python -m pytest tests -q</span></b></td><td><span class="ok">81 passed, 1 skipped</span> in ~24 s (82 collected). The skip is the STEP export test because optional CadQuery is not installed.</td></tr>
+          <tr><td><b>Desktop UI smoke run</b></td><td><span class="ok">ALL UI SMOKE STEPS PASSED</span> &mdash; real Windows platform: create project, compute aero, generate dataset, train model, predict, optimise, load CFD summary, build report bundle, save and reopen project with restored aero.</td></tr>
+          <tr><td><b>Example scripts</b></td><td><span class="ok">Both ran</span> &mdash; <span class="mono">examples/preliminary_analysis.py</span> and <span class="mono">examples/optimization_demo.py</span>.</td></tr>
+          <tr><td><b>OpenFOAM v2606 smoke run</b></td><td>Case generated, <span class="mono">blockMesh</span> &rarr; <span class="mono">snappyHexMesh</span> &rarr; <span class="mono">checkMesh</span> &rarr; <span class="mono">simpleFoam</span> executed, output parsed from disk: 12,451 cells, 15 iterations, CL 0.4343, CD 0.0790, provenance <span class="mono">OPENFOAM_SOLVER_OUTPUT</span>, convergence <span class="warn">NOT_CONVERGED</span>.</td></tr>
+          <tr><td><b>Legacy compatibility</b></td><td><span class="ok">Verified by unit tests</span> &mdash; <span class="mono">evaluate_design(&hellip;)</span> and <span class="mono">run_ga(&hellip;)</span> preserve &rho; = 1.225 kg/m&sup3;, CD0 = 0.02, e = 0.85 and CL = 0.11 &times; AoA(deg).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= AI ================= -->
+  <section id="ai" class="wrap">
+    <p class="eyebrow">Bundled surrogate</p>
+    <h2>Default AI model</h2>
+    <p class="sub">
+      The shipped model (<span class="mono">xgboost_20261225_101912</span>) is trained on <b>2,080 synthetic rows</b>
+      (260 wing designs &times; 8 flight conditions, seed 42) generated by the preliminary solver &mdash;
+      provenance <span class="mono">SYNTHETIC_FROM_PRELIMINARY_SOLVER</span>. A grouped <span class="mono">GroupShuffleSplit</span>
+      keeps every design family in exactly one partition (zero group overlap between train and test).
+      Metrics measure how well the surrogate reproduces the solver, <b>not</b> agreement with wind-tunnel or flight data.
+    </p>
+    <div class="metrics">
+      <div class="metric">
+        <div class="k">Test R&sup2; &mdash; CL</div>
+        <div class="v">0.962</div>
+        <div class="d">MAE 0.0527 &middot; RMSE 0.0743</div>
+      </div>
+      <div class="metric">
+        <div class="k">Test R&sup2; &mdash; CD</div>
+        <div class="v">0.855</div>
+        <div class="d">MAE 0.00546 &middot; RMSE 0.00972</div>
+      </div>
+      <div class="metric">
+        <div class="k">Test R&sup2; &mdash; L/D</div>
+        <div class="v">0.731</div>
+        <div class="d">MAE 2.68 &middot; the hardest target</div>
+      </div>
+    </div>
+    <div class="note" style="margin-top:16px">
+      <b>Read honestly:</b> at the default UAV condition the XGBoost surrogate predicts CL 0.589 / CD 0.0324 / L/D 18.50 against the
+      preliminary solver&rsquo;s 0.5705 / 0.0272 / 21.01. Predictions are statistical estimates, carry extrapolation warnings
+      outside training feature ranges, and should never be treated as physics. Also bundled:
+      <span class="mono">hist_gradient_boosting_20261225_101849</span> (test R&sup2; CL 0.956 / CD 0.848 / L/D 0.724).
+    </div>
+  </section>
+
+  <!-- ================= DOCS ================= -->
+  <section id="docs" class="wrap">
+    <p class="eyebrow">Documentation</p>
+    <h2>Read the details</h2>
+    <p class="sub">All documents live in the repository under <span class="mono">docs/</span> and are linked here on GitHub.</p>
+    <div class="doc-grid">
+      <a class="doc" href="https://github.com/someshwaran0404-code/WING-OPT-AI/blob/main/README.md" target="_blank" rel="noopener">
+        <div class="t">README <span>&#8599;</span></div>
+        <div class="d">Feature matrix, installation, launch, project structure, test results and limitations.</div>
+      </a>
+      <a class="doc" href="https://github.com/someshwaran0404-code/WING-OPT-AI/blob/main/docs/USER_MANUAL.md" target="_blank" rel="noopener">
+        <div class="t">User manual <span>&#8599;</span></div>
+        <div class="d">Workspace-by-workspace guide: design, aero analysis, AI prediction, optimisation, CFD and reports.</div>
+      </a>
+      <a class="doc" href="https://github.com/someshwaran0404-code/WING-OPT-AI/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener">
+        <div class="t">Architecture <span>&#8599;</span></div>
+        <div class="d">Module map, data flow, state management, persistence schema and extension points.</div>
+      </a>
+      <a class="doc" href="https://github.com/someshwaran0404-code/WING-OPT-AI/blob/main/docs/ENGINEERING.md" target="_blank" rel="noopener">
+        <div class="t">Engineering notes <span>&#8599;</span></div>
+        <div class="d">What each solver model computes, its equations and assumptions, and where it stops being valid.</div>
+      </a>
+      <a class="doc" href="https://github.com/someshwaran0404-code/WING-OPT-AI/blob/main/docs/CFD_GUIDE.md" target="_blank" rel="noopener">
+        <div class="t">CFD guide <span>&#8599;</span></div>
+        <div class="d">OpenFOAM setup, generated case layout, what the smoke run showed and how to read convergence output.</div>
+      </a>
+      <a class="doc" href="https://github.com/someshwaran0404-code/WING-OPT-AI/tree/main/examples" target="_blank" rel="noopener">
+        <div class="t">Examples <span>&#8599;</span></div>
+        <div class="d">Runnable analysis and optimisation scripts plus sample wing design JSON and airfoil CSV.</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ================= LIMITS ================= -->
+  <section id="limits" class="wrap">
+    <p class="eyebrow">Provenance &amp; scope</p>
+    <h2>What this is &mdash; and what it is not</h2>
+    <div class="two-col">
+      <div class="panel">
+        <h3 style="color: var(--green)">Reliable for</h3>
+        <ul class="checklist">
+          <li><span class="tick">&#10003;</span><span>Preliminary conceptual trade studies and design-space exploration for subsonic wings</span></li>
+          <li><span class="tick">&#10003;</span><span>Constrained single- and multi-objective optimisation against transparent engineering constraints</span></li>
+          <li><span class="tick">&#10003;</span><span>Rapid surrogate screening <em>of the preliminary solver</em>, always compared back to the solver</span></li>
+          <li><span class="tick">&#10003;</span><span>Reproducible report bundles with explicit provenance tags on every number</span></li>
+          <li><span class="tick">&#10003;</span><span>Generating OpenFOAM cases and reviewing CFD output that actually came from a solver run</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3 style="color: var(--amber)">Not designed for</h3>
+        <ul class="checklist">
+          <li><span class="warn" style="flex:none">&#10007;</span><span>Certification, airworthiness or structural safety claims &mdash; no structural sizing or flutter analysis is performed</span></li>
+          <li><span class="warn" style="flex:none">&#10007;</span><span>Replacing RANS/LES CFD or wind-tunnel testing &mdash; the preliminary solver is a reduced-order estimate and post-stall values are qualitative</span></li>
+          <li><span class="warn" style="flex:none">&#10007;</span><span>Transonic or supersonic design &mdash; wave drag is a coarse empirical estimate with explicit warnings</span></li>
+          <li><span class="warn" style="flex:none">&#10007;</span><span>Treating AI output as measured physics &mdash; models learn synthetic solver labels, not experiments</span></li>
+          <li><span class="warn" style="flex:none">&#10007;</span><span>Production CFD fidelity out of the box &mdash; the included smoke run used a single-level snappyHexMesh with no prism layers and was runtime-capped at 15 iterations</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:16px">
+      <b>Provenance tags used in the app:</b> <span class="mono">PRELIMINARY_ENGINEERING_ESTIMATE</span> &middot;
+      <span class="mono">SEMI_EMPIRICAL_PRELIMINARY_ESTIMATE_NOT_CFD</span> (winglets) &middot;
+      <span class="mono">SYNTHETIC_FROM_PRELIMINARY_SOLVER</span> (AI datasets) &middot;
+      <span class="mono">ML_SURROGATE_PREDICTION</span> &middot;
+      <span class="mono">GENERATED_CASE_NOT_YET_RUN</span> &middot;
+      <span class="mono">OPENFOAM_SOLVER_OUTPUT</span> &middot;
+      <span class="mono">IMPORTED_EXTERNAL_OUTPUT</span>.
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap row">
+    <div>WING-OPT AI v1.0.0 &mdash; PySide6 desktop application. Preliminary engineering estimates only; not a certified design tool.</div>
+    <div><a href="https://github.com/someshwaran0404-code/WING-OPT-AI" target="_blank" rel="noopener">github.com/someshwaran0404-code/WING-OPT-AI</a></div>
+  </div>
+</footer>
+
+</body>
+</html>
